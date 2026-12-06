@@ -7,6 +7,9 @@
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
 #include "imgui_impl_opengl3.h"
+#include "events.hpp"
+#include "input.hpp"
 
 extern GLFWwindow* main_window;
 void loop();
+void Update(double delta_time);

@@ -1,7 +1,9 @@
-cmake_minimum_required(VERSION 3.16)
+cmake_minimum_required(VERSION 3.20)
 project(LUVsick)
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Find required packages
 find_package(OpenGL REQUIRED)
@@ -24,6 +26,11 @@ set(IMGUI_SOURCES
 add_executable(${PROJECT_NAME}
  src/main.cpp 
  src/loop.cpp 
+ src/inputSystem.hpp
+ src/input.hpp
+ src/inputActions.hpp
+ src/events.hpp
+ src/engine.h
  ${IMGUI_SOURCES})
 
 # Include directories
