@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD 17)
 # Find required packages
 find_package(OpenGL REQUIRED)
 find_package(glfw3 REQUIRED)
+find_package(GLEW REQUIRED)
 
 # Define ImGui source files
 set(IMGUI_DIR ${CMAKE_SOURCE_DIR}/external/imgui)
@@ -20,7 +21,7 @@ set(IMGUI_SOURCES
 )
 
 # Create executable
-add_executable(${PROJECT_NAME} src/main.cpp ${IMGUI_SOURCES})
+add_executable(${PROJECT_NAME} src/main.cpp src/loop.cpp ${IMGUI_SOURCES})
 
 # Include directories
 target_include_directories(${PROJECT_NAME} PRIVATE
@@ -28,12 +29,13 @@ target_include_directories(${PROJECT_NAME} PRIVATE
     ${IMGUI_DIR}/backends
 )
 
-# Link libraries (macOS frameworks + GLFW)
-target_link_libraries(${PROJECT_NAME} PRIVATE
+target_link_libraries(LUVsick PRIVATE
+    GLEW::GLEW
     glfw
-    OpenGL::GL
+    "-framework OpenGL"
     "-framework Cocoa"
     "-framework IOKit"
     "-framework CoreVideo"
 )
+
 

@@ -1,9 +1,5 @@
+#include <engine.h>
 #include <time.h>
-#include <GLFW/glfw3.h>
-#include "main.cpp"
-#include "imgui.h"
-#include "imgui_impl_glfw.h"
-#include "imgui_impl_opengl3.h"
 
 void loop() {
     // Get the current time
