@@ -1,21 +1,21 @@
-#include <engine.h>
+#include "engine.h"
 #include <time.h>
 
 void loop() {
-    // Get the current time
     clock_t start_time = clock();
 
-    // Main loop
-    while (true) {
-        // Calculate elapsed time
+    while (!glfwWindowShouldClose(main_window)) {
+        // 1. Poll window/input events
+        glfwPollEvents();
+
         clock_t current_time = clock();
         double elapsed_time = double(current_time - start_time) / CLOCKS_PER_SEC;
 
-        // Update game logic here using elapsed_time
+        // 2. Clear the screen
+        glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+        glClear(GL_COLOR_BUFFER_BIT);
 
-        // Render the scene here
-        glfwSwapBuffers(main_window);
-        // Inside your GLFW render loop:
+        // 3. Start ImGui frame
         ImGui_ImplOpenGL3_NewFrame();
         ImGui_ImplGlfw_NewFrame();
         ImGui::NewFrame();
@@ -26,12 +26,11 @@ void loop() {
         ImGui::Text("Elapsed Time: %.2f seconds", elapsed_time);
         ImGui::End();
 
+        // 4. Render ImGui draw data onto the back buffer
         ImGui::Render();
         ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
-        // Check for exit condition (e.g., user input or window close)
-        if (glfwWindowShouldClose(main_window)) {
-            break;
-        }
+        // 5. Swap buffers LAST so the rendered text appears
+        glfwSwapBuffers(main_window);
     }
 }

@@ -21,7 +21,10 @@ set(IMGUI_SOURCES
 )
 
 # Create executable
-add_executable(${PROJECT_NAME} src/main.cpp src/loop.cpp ${IMGUI_SOURCES})
+add_executable(${PROJECT_NAME}
+ src/main.cpp 
+ src/loop.cpp 
+ ${IMGUI_SOURCES})
 
 # Include directories
 target_include_directories(${PROJECT_NAME} PRIVATE
