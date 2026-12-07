@@ -31,7 +31,11 @@ add_executable(${PROJECT_NAME}
  src/inputActions.hpp
  src/events.hpp
  src/engine.h
- ${IMGUI_SOURCES})
+ src/editorTheme.hpp
+ src/viewport.cpp
+ ${IMGUI_SOURCES}
+ src/viewport.h
+ src/shader.h)
 
 # Include directories
 target_include_directories(${PROJECT_NAME} PRIVATE

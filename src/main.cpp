@@ -2,6 +2,8 @@
 #include <iostream>
 
 GLFWwindow* main_window = nullptr;
+ImFont* defaultFont = nullptr;
+ImFont* titleFont = nullptr;
 
 int main() {
     if (!glfwInit()) {
@@ -37,16 +39,17 @@ int main() {
     // 2. Configure IO flags AFTER CreateContext()
     ImGuiIO& io = ImGui::GetIO();
     io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
+    // The first font loaded automatically becomes the default font
+    defaultFont = io.Fonts->AddFontFromFileTTF("external/fonts/Grungeldana.ttf", 18.0f);
+    titleFont = io.Fonts->AddFontFromFileTTF("external/fonts/AngelicWar.ttf", 28.0f);
 
-    // 3. Apply style (replace with ApplyLuvsickTheme() once created)
-    ImGui::StyleColorsDark();
-
+    // 3. Apply style
+    ApplyLuvsickTheme();
     // 4. Initialize Platform & Renderer backends
-    // (Note: Call Input::Init(main_window) BEFORE this line if using custom callbacks)
     ImGui_ImplGlfw_InitForOpenGL(main_window, true);
     ImGui_ImplOpenGL3_Init("#version 330");
 
-    // Run your engine loop (from loop.cpp)
+    // Run engine loop (from loop.cpp)
     loop();
 
     // Clean up ImGui
