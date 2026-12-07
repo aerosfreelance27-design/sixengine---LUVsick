@@ -1,4 +1,5 @@
 #include "engine.h"
+#include "camera_controller.h"
 #include "imgui_internal.h"
 #include "shader.h"
 #include "viewport.h"
@@ -8,24 +9,79 @@ void loop() {
     double last_time = start_time;
 
     Viewport main_viewport("Viewport");
+    CameraController camera;
     Shader cube_shader("src/cube.glsl", "src/cube.frag");
 
-    float cube_vertices[] = {
-        -0.6f, -0.6f, 0.0f,
-         0.6f, -0.6f, 0.0f,
-         0.0f,  0.6f, 0.0f
+    // Enable depth testing so back faces don't draw over front faces
+    glEnable(GL_DEPTH_TEST);
+
+    float vertices[] = {
+        // Positions          // Colors (RGB)
+        // Back face (Red)
+        -0.5f, -0.5f, -0.5f,  0.043f, 0.043f, 0.271f,
+        0.5f, -0.5f, -0.5f,  0.043f, 0.043f, 0.271f,
+        0.5f,  0.5f, -0.5f,  0.043f, 0.043f, 0.271f,
+        0.5f,  0.5f, -0.5f,  0.043f, 0.043f, 0.271f,
+        -0.5f,  0.5f, -0.5f,  0.043f, 0.043f, 0.271f,
+        -0.5f, -0.5f, -0.5f,  0.043f, 0.043f, 0.271f,
+
+        // Front face (Green)
+        -0.5f, -0.5f,  0.5f,  0.110f, 0.110f, 0.486f,
+        0.5f, -0.5f,  0.5f,  0.110f, 0.110f, 0.486f,
+        0.5f,  0.5f,  0.5f,  0.110f, 0.110f, 0.486f,
+        0.5f,  0.5f,  0.5f,  0.110f, 0.110f, 0.486f,
+        -0.5f,  0.5f,  0.5f,  0.110f, 0.110f, 0.486f,
+        -0.5f, -0.5f,  0.5f,  0.110f, 0.110f, 0.486f,
+
+        // Left face (Blue)
+        -0.5f,  0.5f,  0.5f,  0.282f, 0.239f, 0.545f,
+        -0.5f,  0.5f, -0.5f,  0.282f, 0.239f, 0.545f,
+        -0.5f, -0.5f, -0.5f,  0.282f, 0.239f, 0.545f,
+        -0.5f, -0.5f, -0.5f,  0.282f, 0.239f, 0.545f,
+        -0.5f, -0.5f,  0.5f,  0.282f, 0.239f, 0.545f,
+        -0.5f,  0.5f,  0.5f,  0.282f, 0.239f, 0.545f,
+
+        // Right face (Yellow)
+        0.5f,  0.5f,  0.5f,  0.541f, 0.169f, 0.886f,
+        0.5f,  0.5f, -0.5f,  0.541f, 0.169f, 0.886f,
+        0.5f, -0.5f, -0.5f,  0.541f, 0.169f, 0.886f,
+        0.5f, -0.5f, -0.5f,  0.541f, 0.169f, 0.886f,
+        0.5f, -0.5f,  0.5f,  0.541f, 0.169f, 0.886f,
+        0.5f,  0.5f,  0.5f,  0.541f, 0.169f, 0.886f,
+
+        // Bottom face (Cyan)
+        -0.5f, -0.5f, -0.5f,  0.780f, 0.082f, 0.522f,
+        0.5f, -0.5f, -0.5f,  0.780f, 0.082f, 0.522f,
+        0.5f, -0.5f,  0.5f,  0.780f, 0.082f, 0.522f,
+        0.5f, -0.5f,  0.5f,  0.780f, 0.082f, 0.522f,
+        -0.5f, -0.5f,  0.5f,  0.780f, 0.082f, 0.522f,
+        -0.5f, -0.5f, -0.5f,  0.780f, 0.082f, 0.522f,
+
+        // Top face (Magenta)
+        -0.5f,  0.5f, -0.5f,  0.580f, 0.0f, 0.827f,
+        0.5f,  0.5f, -0.5f,  0.580f, 0.0f, 0.827f,
+        0.5f,  0.5f,  0.5f,  0.580f, 0.0f, 0.827f,
+        0.5f,  0.5f,  0.5f,  0.580f, 0.0f, 0.827f,
+        -0.5f,  0.5f,  0.5f,  0.580f, 0.0f, 0.827f,
+        -0.5f,  0.5f, -0.5f,  0.580f, 0.0f, 0.827f
     };
 
-    GLuint cube_vbo = 0;
-    GLuint cube_vao = 0;
-    glGenVertexArrays(1, &cube_vao);
-    glGenBuffers(1, &cube_vbo);
-    glBindVertexArray(cube_vao);
-    glBindBuffer(GL_ARRAY_BUFFER, cube_vbo);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(cube_vertices), cube_vertices, GL_STATIC_DRAW);
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    unsigned int VBO, VAO;
+    glGenVertexArrays(1, &VAO);
+    glGenBuffers(1, &VBO);
+
+    glBindVertexArray(VAO);
+    glBindBuffer(GL_ARRAY_BUFFER, VBO);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+
+    // Position attribute (location = 0)
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)0);
     glEnableVertexAttribArray(0);
-    glBindVertexArray(0);
+
+    // Color attribute (location = 1)
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 6 * sizeof(float), (void*)(3 * sizeof(float)));
+    glEnableVertexAttribArray(1);
+
 
     while (!glfwWindowShouldClose(main_window)) {
         glfwPollEvents();
@@ -36,16 +92,23 @@ void loop() {
         last_time = current_time;
         if (delta_time > 0.1) delta_time = 0.1;
 
-        // Example: Only move camera when mouse is over the viewport
-        if (main_viewport.IsHovered()) {
-            // UpdateCamera(delta_time, main_viewport.camera_speed);
-        }
+        camera.Update(main_window, static_cast<float>(delta_time), main_viewport.IsFocused(),
+                      ImGui::GetIO().WantCaptureKeyboard, main_viewport.camera_speed);
 
         // 1. Render 3D scene into Viewport FBO
         main_viewport.BeginRender();
         cube_shader.use();
-        glBindVertexArray(cube_vao);
-        glDrawArrays(GL_TRIANGLES, 0, 3);
+        const std::array<float, 16> model = {
+            1.0f, 0.0f, 0.0f, 0.0f,
+            0.0f, 1.0f, 0.0f, 0.0f,
+            0.0f, 0.0f, 1.0f, 0.0f,
+            0.0f, 0.0f, 0.0f, 1.0f
+        };
+        cube_shader.setMat4("model", model);
+        cube_shader.setMat4("view", camera.GetViewMatrix());
+        cube_shader.setMat4("projection", camera.GetProjectionMatrix(main_viewport.GetAspectRatio()));
+        glBindVertexArray(VAO);
+        glDrawArrays(GL_TRIANGLES, 0, 36);
         glBindVertexArray(0);
         main_viewport.EndRender();
 
@@ -129,7 +192,7 @@ void loop() {
         glfwSwapBuffers(main_window);
     }
 
-    glDeleteVertexArrays(1, &cube_vao);
-    glDeleteBuffers(1, &cube_vbo);
+    glDeleteVertexArrays(1, &VAO);
+    glDeleteBuffers(1, &VBO);
     glDeleteProgram(cube_shader.ID);
 }
