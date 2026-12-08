@@ -13,6 +13,7 @@ public:
 
     void Update(GLFWwindow* window, float delta_time, bool viewport_focused,
                 bool keyboard_captured, float move_speed);
+    void FocusOn(Vector3 target, float distance);
 
     std::array<float, 16> GetViewMatrix() const;
     std::array<float, 16> GetProjectionMatrix(float aspect_ratio) const;

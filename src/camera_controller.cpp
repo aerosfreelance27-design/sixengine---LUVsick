@@ -89,6 +89,16 @@ void CameraController::Update(GLFWwindow* window, float delta_time, bool viewpor
     }
 }
 
+void CameraController::FocusOn(Vector3 target, float distance) {
+    const Vector3 forward = GetForward(yaw, pitch);
+    const float safe_distance = std::max(distance, 0.1f);
+    position = {
+        target.x - forward.x * safe_distance,
+        target.y - forward.y * safe_distance,
+        target.z - forward.z * safe_distance
+    };
+}
+
 std::array<float, 16> CameraController::GetViewMatrix() const {
     const Vector3 forward = GetForward(yaw, pitch);
     const Vector3 side = Normalize(Cross(forward, {0.0f, 1.0f, 0.0f}));

@@ -1,4 +1,5 @@
 #include "engine.h"
+#include "audio_player.h"
 #include <iostream>
 
 GLFWwindow* main_window = nullptr;
@@ -49,8 +50,12 @@ int main() {
     ImGui_ImplGlfw_InitForOpenGL(main_window, true);
     ImGui_ImplOpenGL3_Init("#version 330");
 
+    StartBackgroundAudio(LUVSICK_STARTUP_AUDIO_PATH, true);
+
     // Run engine loop (from loop.cpp)
     loop();
+
+    StopBackgroundAudio();
 
     // Clean up ImGui
     ImGui_ImplOpenGL3_Shutdown();

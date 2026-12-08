@@ -1,4 +1,6 @@
 build/*
+**/bin/
+**/obj/
 .cache/*
 .vscode/*
 pat.txt
